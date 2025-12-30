@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tools System Prompts Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        v0: { primary: '#000000', secondary: '#171717' },
+                        cursor: { primary: '#7c3aed', secondary: '#5b21b6' },
+                        manus: { primary: '#0ea5e9', secondary: '#0284c7' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .tool-card { transition: all 0.3s ease; }
+        .tool-card:hover { transform: translateY(-2px); }
+        .content-fade { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .sidebar-link.active { border-left: 3px solid currentColor; background: rgba(0,0,0,0.1); }
+        .dark .sidebar-link.active { background: rgba(255,255,255,0.1); }
+        pre[class*="language-"] { margin: 0 !important; border-radius: 0.5rem !important; }
+        .prose pre { background: transparent !important; padding: 0 !important; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+        .dark ::-webkit-scrollbar-track { background: #1f2937; }
+        .dark ::-webkit-scrollbar-thumb { background: #4b5563; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen">
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold">AI Tools System Prompts</h1>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">v0 | Cursor | Manus</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <!-- Search -->
+                    <div class="relative hidden sm:block">
+                        <input type="text" id="searchInput" placeholder="Search content..."
+                            class="w-64 pl-10 pr-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm">
+                        <svg class="absolute left-3 top-2.5 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+
+                    <!-- Theme Toggle -->
+                    <button id="themeToggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                        <svg class="w-5 h-5 hidden dark:block" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
+                        </svg>
+                        <svg class="w-5 h-5 block dark:hidden" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                        </svg>
+                    </button>
+
+                    <!-- GitHub -->
+                    <a href="https://github.com" target="_blank" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="flex pt-16">
+        <!-- Sidebar -->
+        <aside class="fixed left-0 top-16 bottom-0 w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 overflow-y-auto hidden lg:block">
+            <nav class="p-4 space-y-2">
+                <div class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Overview</div>
+                <a href="#overview" class="sidebar-link block px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    Overview
+                </a>
+                <a href="#statistics" class="sidebar-link block px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    Statistics
+                </a>
+
+                <div class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mt-6 mb-4">v0 by Vercel</div>
+                <a href="#v0-system" class="sidebar-link block px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    System Prompt
+                </a>
+                <a href="#v0-model" class="sidebar-link block px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    AI Model
+                </a>
+                <a href="#v0-tools" class="sidebar-link block px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    Tools & Components
+                </a>
+
+                <div class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mt-6 mb-4">Cursor IDE</div>
+                <a href="#cursor-system" class="sidebar-link block px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    System Prompt
+                </a>
+                <a href="#cursor-tools" class="sidebar-link block px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    Tools
+                </a>
+
+                <div class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mt-6 mb-4">Manus Agent</div>
+                <a href="#manus-system" class="sidebar-link block px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    System Prompt
+                </a>
+                <a href="#manus-loop" class="sidebar-link block px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    Agent Loop
+                </a>
+                <a href="#manus-modules" class="sidebar-link block px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    Modules
+                </a>
+                <a href="#manus-tools" class="sidebar-link block px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    Tools (JSON)
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 lg:ml-64 p-4 sm:p-6 lg:p-8">
+            <div class="max-w-4xl mx-auto">
+
+                <!-- Overview Section -->
+                <section id="overview" class="mb-12 content-fade">
+                    <h2 class="text-3xl font-bold mb-6 pb-2 border-b border-gray-200 dark:border-gray-700">Overview</h2>
+                    <p class="text-lg text-gray-600 dark:text-gray-300 mb-6">
+                        This repository contains comprehensive documentation of extracted system prompts, AI model specifications, and tool definitions from three leading AI-powered development assistants.
+                    </p>
+
+                    <!-- Tool Cards -->
+                    <div class="grid md:grid-cols-3 gap-6 mb-8">
+                        <!-- v0 Card -->
+                        <div class="tool-card bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                            <div class="h-2 bg-black"></div>
+                            <div class="p-6">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-12 h-12 bg-black rounded-lg flex items-center justify-center">
+                                        <span class="text-white font-bold text-xl">v0</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-lg">v0</h3>
+                                        <p class="text-sm text-gray-500">by Vercel</p>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">AI-powered web development assistant that generates React/Next.js code from natural language.</p>
+                                <div class="flex items-center gap-2 text-xs">
+                                    <span class="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded">GPT-4o</span>
+                                    <span class="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded">Next.js</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cursor Card -->
+                        <div class="tool-card bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                            <div class="h-2 bg-purple-600"></div>
+                            <div class="p-6">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-lg">Cursor</h3>
+                                        <p class="text-sm text-gray-500">AI IDE</p>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">AI-powered code editor based on VS Code with integrated pair programming assistance.</p>
+                                <div class="flex items-center gap-2 text-xs">
+                                    <span class="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded">Claude 3.7</span>
+                                    <span class="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded">VS Code</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Manus Card -->
+                        <div class="tool-card bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                            <div class="h-2 bg-sky-500"></div>
+                            <div class="p-6">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-12 h-12 bg-sky-500 rounded-lg flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-lg">Manus</h3>
+                                        <p class="text-sm text-gray-500">AI Agent</p>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Sophisticated multi-purpose AI agent for complex, multi-step task execution.</p>
+                                <div class="flex items-center gap-2 text-xs">
+                                    <span class="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded">Multi-model</span>
+                                    <span class="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded">Linux Sandbox</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Statistics Section -->
+                <section id="statistics" class="mb-12 content-fade">
+                    <h2 class="text-3xl font-bold mb-6 pb-2 border-b border-gray-200 dark:border-gray-700">Statistics</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow border border-gray-200 dark:border-gray-700 text-center">
+                            <div class="text-3xl font-bold text-purple-600 mb-2">10</div>
+                            <div class="text-sm text-gray-500">Total Files</div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow border border-gray-200 dark:border-gray-700 text-center">
+                            <div class="text-3xl font-bold text-blue-600 mb-2">~4K</div>
+                            <div class="text-sm text-gray-500">Lines of Content</div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow border border-gray-200 dark:border-gray-700 text-center">
+                            <div class="text-3xl font-bold text-green-600 mb-2">3</div>
+                            <div class="text-sm text-gray-500">AI Tools</div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 rounded-xl p-6 shadow border border-gray-200 dark:border-gray-700 text-center">
+                            <div class="text-3xl font-bold text-orange-600 mb-2">~445KB</div>
+                            <div class="text-sm text-gray-500">Total Size</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- v0 System Prompt -->
+                <section id="v0-system" class="mb-12 content-fade">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-black rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold">v0</span>
+                        </div>
+                        <h2 class="text-3xl font-bold">v0 System Prompt</h2>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div class="p-4 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                            <span class="text-sm font-mono text-gray-600 dark:text-gray-400">v0.txt</span>
+                            <span class="text-xs text-gray-500">1,447 lines | ~65 KB</span>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            <h3 class="text-lg font-semibold">Key Components</h3>
+                            <ul class="space-y-3">
+                                <li class="flex items-start gap-3">
+                                    <span class="w-2 h-2 mt-2 bg-black rounded-full flex-shrink-0"></span>
+                                    <div><strong>General Instructions:</strong> Always up-to-date with latest technologies, uses MDX format, defaults to Next.js App Router</div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="w-2 h-2 mt-2 bg-black rounded-full flex-shrink-0"></span>
+                                    <div><strong>Code Project:</strong> Uses CodeProject component to group files, renders React/Next.js apps in browser</div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="w-2 h-2 mt-2 bg-black rounded-full flex-shrink-0"></span>
+                                    <div><strong>Styling:</strong> Tailwind CSS, shadcn/ui components, Lucide React icons pre-installed</div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="w-2 h-2 mt-2 bg-black rounded-full flex-shrink-0"></span>
+                                    <div><strong>Accessibility:</strong> WCAG compliance, semantic HTML, ARIA roles/attributes</div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="w-2 h-2 mt-2 bg-black rounded-full flex-shrink-0"></span>
+                                    <div><strong>Diagrams:</strong> Mermaid for flowcharts, LaTeX for mathematical equations</div>
+                                </li>
+                            </ul>
+
+                            <div class="mt-6">
+                                <h4 class="font-semibold mb-2">Example Code Pattern</h4>
+                                <pre class="rounded-lg"><code class="language-typescript">import { generateText } from "ai"
+import { openai } from "@ai-sdk/openai"
+
+const { text } = await generateText({
+  model: openai("gpt-4o"),
+  prompt: "What is love?"
+})</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- v0 Model -->
+                <section id="v0-model" class="mb-12 content-fade">
+                    <h2 class="text-2xl font-bold mb-6 pb-2 border-b border-gray-200 dark:border-gray-700">v0 AI Model</h2>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div class="p-4 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                            <span class="text-sm font-mono text-gray-600 dark:text-gray-400">v0 model.txt</span>
+                            <span class="text-xs text-gray-500">823 lines | ~26 KB</span>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="font-semibold mb-3">Model Details</h4>
+                                    <table class="w-full text-sm">
+                                        <tr class="border-b border-gray-100 dark:border-gray-700">
+                                            <td class="py-2 text-gray-500">Model</td>
+                                            <td class="py-2 font-mono">GPT-4o</td>
+                                        </tr>
+                                        <tr class="border-b border-gray-100 dark:border-gray-700">
+                                            <td class="py-2 text-gray-500">Provider</td>
+                                            <td class="py-2">OpenAI</td>
+                                        </tr>
+                                        <tr class="border-b border-gray-100 dark:border-gray-700">
+                                            <td class="py-2 text-gray-500">SDK</td>
+                                            <td class="py-2 font-mono">@ai-sdk/openai</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2 text-gray-500">Source</td>
+                                            <td class="py-2">sdk.vercel.ai</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-3">Core Functions</h4>
+                                    <div class="space-y-3">
+                                        <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                            <code class="text-sm font-mono text-purple-600 dark:text-purple-400">streamText()</code>
+                                            <p class="text-xs text-gray-500 mt-1">Streaming text from LLMs for interactive use cases</p>
+                                        </div>
+                                        <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                            <code class="text-sm font-mono text-purple-600 dark:text-purple-400">generateText()</code>
+                                            <p class="text-xs text-gray-500 mt-1">Non-interactive text generation</p>
+                                        </div>
+                                        <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                            <code class="text-sm font-mono text-purple-600 dark:text-purple-400">useChat()</code>
+                                            <p class="text-xs text-gray-500 mt-1">React hook for chatbot interfaces</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- v0 Tools -->
+                <section id="v0-tools" class="mb-12 content-fade">
+                    <h2 class="text-2xl font-bold mb-6 pb-2 border-b border-gray-200 dark:border-gray-700">v0 Tools & Components</h2>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div class="p-4 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                            <span class="text-sm font-mono text-gray-600 dark:text-gray-400">v0 tools.txt</span>
+                            <span class="text-xs text-gray-500">528 lines | ~27 KB</span>
+                        </div>
+                        <div class="p-6">
+                            <h4 class="font-semibold mb-4">MDX Components</h4>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                                    <code class="text-sm font-mono text-green-600 dark:text-green-400">&lt;CodeProject&gt;</code>
+                                    <p class="text-xs text-gray-500 mt-2">Groups React/Next.js files for rendering</p>
+                                </div>
+                                <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                                    <code class="text-sm font-mono text-green-600 dark:text-green-400">&lt;QuickEdit&gt;</code>
+                                    <p class="text-xs text-gray-500 mt-2">Small modifications to code blocks</p>
+                                </div>
+                                <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                                    <code class="text-sm font-mono text-green-600 dark:text-green-400">&lt;MoveFile&gt;</code>
+                                    <p class="text-xs text-gray-500 mt-2">Rename or move files in project</p>
+                                </div>
+                                <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                                    <code class="text-sm font-mono text-green-600 dark:text-green-400">&lt;DeleteFile&gt;</code>
+                                    <p class="text-xs text-gray-500 mt-2">Remove files from project</p>
+                                </div>
+                                <div class="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                                    <code class="text-sm font-mono text-green-600 dark:text-green-400">&lt;AddEnvironmentVariables&gt;</code>
+                                    <p class="text-xs text-gray-500 mt-2">Configure environment variables</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Cursor System Prompt -->
+                <section id="cursor-system" class="mb-12 content-fade">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-purple-600 rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-3xl font-bold">Cursor System Prompt</h2>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div class="p-4 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                            <span class="text-sm font-mono text-gray-600 dark:text-gray-400">cursor agent.txt</span>
+                            <span class="text-xs text-gray-500">62 lines | ~19 KB</span>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            <div class="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
+                                <p class="text-sm italic">"You are a powerful agentic AI coding assistant, powered by Claude 3.7 Sonnet. You operate exclusively in Cursor, the world's best IDE."</p>
+                            </div>
+
+                            <h4 class="font-semibold mt-6">Core Capabilities</h4>
+                            <ul class="space-y-2 text-sm">
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-purple-600 rounded-full"></span>
+                                    Pair programming with users
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-purple-600 rounded-full"></span>
+                                    Create, modify, and debug codebases
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-purple-600 rounded-full"></span>
+                                    Semantic code search
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-purple-600 rounded-full"></span>
+                                    Terminal command execution
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 bg-purple-600 rounded-full"></span>
+                                    Web search integration
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Cursor Tools -->
+                <section id="cursor-tools" class="mb-12 content-fade">
+                    <h2 class="text-2xl font-bold mb-6 pb-2 border-b border-gray-200 dark:border-gray-700">Cursor Tools</h2>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border border-gray-200 dark:border-gray-700">
+                            <code class="text-purple-600 dark:text-purple-400 font-mono">codebase_search</code>
+                            <p class="text-sm text-gray-500 mt-2">Semantic search across the codebase</p>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border border-gray-200 dark:border-gray-700">
+                            <code class="text-purple-600 dark:text-purple-400 font-mono">read_file</code>
+                            <p class="text-sm text-gray-500 mt-2">Read file contents with line ranges</p>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border border-gray-200 dark:border-gray-700">
+                            <code class="text-purple-600 dark:text-purple-400 font-mono">run_terminal_cmd</code>
+                            <p class="text-sm text-gray-500 mt-2">Execute terminal commands</p>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border border-gray-200 dark:border-gray-700">
+                            <code class="text-purple-600 dark:text-purple-400 font-mono">edit_file</code>
+                            <p class="text-sm text-gray-500 mt-2">Propose edits to existing files</p>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border border-gray-200 dark:border-gray-700">
+                            <code class="text-purple-600 dark:text-purple-400 font-mono">grep_search</code>
+                            <p class="text-sm text-gray-500 mt-2">Fast regex-based text search</p>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border border-gray-200 dark:border-gray-700">
+                            <code class="text-purple-600 dark:text-purple-400 font-mono">web_search</code>
+                            <p class="text-sm text-gray-500 mt-2">Search web for real-time information</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Manus System Prompt -->
+                <section id="manus-system" class="mb-12 content-fade">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-sky-500 rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-3xl font-bold">Manus System Prompt</h2>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div class="p-4 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                            <span class="text-sm font-mono text-gray-600 dark:text-gray-400">Manus Agent Tools & Prompt/prompt.txt</span>
+                            <span class="text-xs text-gray-500">250 lines | ~10 KB</span>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            <h4 class="font-semibold">Core Capabilities</h4>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-8 h-8 bg-sky-100 dark:bg-sky-900/30 rounded flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <strong class="text-sm">Information Processing</strong>
+                                        <p class="text-xs text-gray-500">Research, fact-checking, summarization</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <div class="w-8 h-8 bg-sky-100 dark:bg-sky-900/30 rounded flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <strong class="text-sm">Content Creation</strong>
+                                        <p class="text-xs text-gray-500">Writing, documentation, coding</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <div class="w-8 h-8 bg-sky-100 dark:bg-sky-900/30 rounded flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <strong class="text-sm">Problem Solving</strong>
+                                        <p class="text-xs text-gray-500">Troubleshooting, debugging, analysis</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <div class="w-8 h-8 bg-sky-100 dark:bg-sky-900/30 rounded flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <strong class="text-sm">Deployment</strong>
+                                        <p class="text-xs text-gray-500">Static sites, web apps, services</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h4 class="font-semibold mt-6">Supported Languages</h4>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm">JavaScript</span>
+                                <span class="px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm">TypeScript</span>
+                                <span class="px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm">Python</span>
+                                <span class="px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm">HTML/CSS</span>
+                                <span class="px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm">Shell</span>
+                                <span class="px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm">SQL</span>
+                                <span class="px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm">PHP</span>
+                                <span class="px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm">Ruby</span>
+                                <span class="px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm">Java</span>
+                                <span class="px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm">C/C++</span>
+                                <span class="px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-sm">Go</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Manus Agent Loop -->
+                <section id="manus-loop" class="mb-12 content-fade">
+                    <h2 class="text-2xl font-bold mb-6 pb-2 border-b border-gray-200 dark:border-gray-700">Manus Agent Loop</h2>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div class="p-4 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
+                            <span class="text-sm font-mono text-gray-600 dark:text-gray-400">agent loop</span>
+                        </div>
+                        <div class="p-6">
+                            <div class="relative">
+                                <div class="absolute left-4 top-0 bottom-0 w-0.5 bg-sky-200 dark:bg-sky-800"></div>
+                                <div class="space-y-6">
+                                    <div class="relative flex items-start gap-4 pl-10">
+                                        <div class="absolute left-2 w-5 h-5 bg-sky-500 rounded-full flex items-center justify-center text-white text-xs font-bold">1</div>
+                                        <div>
+                                            <strong>Analyze Events</strong>
+                                            <p class="text-sm text-gray-500">Parse latest event stream, understand user needs and current state</p>
+                                        </div>
+                                    </div>
+                                    <div class="relative flex items-start gap-4 pl-10">
+                                        <div class="absolute left-2 w-5 h-5 bg-sky-500 rounded-full flex items-center justify-center text-white text-xs font-bold">2</div>
+                                        <div>
+                                            <strong>Select Tools</strong>
+                                            <p class="text-sm text-gray-500">Choose appropriate tools based on task planning and knowledge</p>
+                                        </div>
+                                    </div>
+                                    <div class="relative flex items-start gap-4 pl-10">
+                                        <div class="absolute left-2 w-5 h-5 bg-sky-500 rounded-full flex items-center justify-center text-white text-xs font-bold">3</div>
+                                        <div>
+                                            <strong>Wait for Execution</strong>
+                                            <p class="text-sm text-gray-500">Monitor tool completion in sandbox environment</p>
+                                        </div>
+                                    </div>
+                                    <div class="relative flex items-start gap-4 pl-10">
+                                        <div class="absolute left-2 w-5 h-5 bg-sky-500 rounded-full flex items-center justify-center text-white text-xs font-bold">4</div>
+                                        <div>
+                                            <strong>Iterate</strong>
+                                            <p class="text-sm text-gray-500">Continue until task completion</p>
+                                        </div>
+                                    </div>
+                                    <div class="relative flex items-start gap-4 pl-10">
+                                        <div class="absolute left-2 w-5 h-5 bg-sky-500 rounded-full flex items-center justify-center text-white text-xs font-bold">5</div>
+                                        <div>
+                                            <strong>Submit Results</strong>
+                                            <p class="text-sm text-gray-500">Deliver final output with attachments</p>
+                                        </div>
+                                    </div>
+                                    <div class="relative flex items-start gap-4 pl-10">
+                                        <div class="absolute left-2 w-5 h-5 bg-sky-500 rounded-full flex items-center justify-center text-white text-xs font-bold">6</div>
+                                        <div>
+                                            <strong>Enter Standby</strong>
+                                            <p class="text-sm text-gray-500">Wait for next task</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Manus Modules -->
+                <section id="manus-modules" class="mb-12 content-fade">
+                    <h2 class="text-2xl font-bold mb-6 pb-2 border-b border-gray-200 dark:border-gray-700">Manus Modules</h2>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow border border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-10 h-10 bg-sky-100 dark:bg-sky-900/30 rounded-lg flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="font-semibold">Planner Module</h3>
+                            </div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Task planning with numbered pseudocode, step tracking, and status updates.</p>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow border border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-10 h-10 bg-sky-100 dark:bg-sky-900/30 rounded-lg flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="font-semibold">Knowledge Module</h3>
+                            </div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Best practices and domain expertise references with scoped application.</p>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow border border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-10 h-10 bg-sky-100 dark:bg-sky-900/30 rounded-lg flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="font-semibold">Datasource Module</h3>
+                            </div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">External data API integration with Python, prioritized over web searches.</p>
+                        </div>
+
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow border border-gray-200 dark:border-gray-700">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-10 h-10 bg-sky-100 dark:bg-sky-900/30 rounded-lg flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="font-semibold">Event Stream</h3>
+                            </div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Message, Action, Observation, Plan, Knowledge, and Datasource events.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Manus Tools -->
+                <section id="manus-tools" class="mb-12 content-fade">
+                    <h2 class="text-2xl font-bold mb-6 pb-2 border-b border-gray-200 dark:border-gray-700">Manus Tools (JSON)</h2>
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div class="p-4 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                            <span class="text-sm font-mono text-gray-600 dark:text-gray-400">tools.json</span>
+                            <span class="text-xs text-gray-500">614 lines | ~18.5 KB</span>
+                        </div>
+                        <div class="p-6">
+                            <div class="grid md:grid-cols-3 gap-3">
+                                <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                    <code class="text-xs font-mono text-sky-600">message_notify_user</code>
+                                </div>
+                                <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                    <code class="text-xs font-mono text-sky-600">message_ask_user</code>
+                                </div>
+                                <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                    <code class="text-xs font-mono text-sky-600">file_read</code>
+                                </div>
+                                <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                    <code class="text-xs font-mono text-sky-600">file_write</code>
+                                </div>
+                                <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                    <code class="text-xs font-mono text-sky-600">file_str_replace</code>
+                                </div>
+                                <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                    <code class="text-xs font-mono text-sky-600">shell_exec</code>
+                                </div>
+                                <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                    <code class="text-xs font-mono text-sky-600">browser_navigate</code>
+                                </div>
+                                <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                    <code class="text-xs font-mono text-sky-600">browser_click</code>
+                                </div>
+                                <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                    <code class="text-xs font-mono text-sky-600">browser_input</code>
+                                </div>
+                                <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                    <code class="text-xs font-mono text-sky-600">info_search_web</code>
+                                </div>
+                                <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                    <code class="text-xs font-mono text-sky-600">deploy_expose_port</code>
+                                </div>
+                                <div class="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                    <code class="text-xs font-mono text-sky-600">deploy_apply_deployment</code>
+                                </div>
+                            </div>
+
+                            <div class="mt-6">
+                                <h4 class="font-semibold mb-3">Example Tool Definition</h4>
+                                <pre class="rounded-lg text-sm"><code class="language-json">{
+  "type": "function",
+  "function": {
+    "name": "message_notify_user",
+    "description": "Send a message to user without requiring a response",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "Message text to display to user"
+        },
+        "attachments": {
+          "description": "List of attachments to show to user"
+        }
+      },
+      "required": ["text"]
+    }
+  }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Footer -->
+                <footer class="text-center py-8 border-t border-gray-200 dark:border-gray-700">
+                    <p class="text-sm text-gray-500">
+                        AI Tools System Prompts Explorer | For educational and research purposes
+                    </p>
+                    <p class="text-xs text-gray-400 mt-2">
+                        Built with Tailwind CSS | Content from extracted system prompts
+                    </p>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <div class="lg:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 z-50">
+        <div class="flex justify-around py-2">
+            <a href="#overview" class="flex flex-col items-center p-2 text-gray-500 hover:text-purple-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                </svg>
+                <span class="text-xs mt-1">Home</span>
+            </a>
+            <a href="#v0-system" class="flex flex-col items-center p-2 text-gray-500 hover:text-black">
+                <span class="font-bold text-sm">v0</span>
+                <span class="text-xs mt-1">Vercel</span>
+            </a>
+            <a href="#cursor-system" class="flex flex-col items-center p-2 text-gray-500 hover:text-purple-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                </svg>
+                <span class="text-xs mt-1">Cursor</span>
+            </a>
+            <a href="#manus-system" class="flex flex-col items-center p-2 text-gray-500 hover:text-sky-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+                <span class="text-xs mt-1">Manus</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+
+        // Check for saved theme preference
+        if (localStorage.getItem('theme') === 'dark' ||
+            (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            html.classList.add('dark');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+        });
+
+        // Active Sidebar Link
+        const sidebarLinks = document.querySelectorAll('.sidebar-link');
+        const sections = document.querySelectorAll('section[id]');
+
+        function updateActiveLink() {
+            let currentSection = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (window.scrollY >= sectionTop - 100) {
+                    currentSection = section.getAttribute('id');
+                }
+            });
+
+            sidebarLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${currentSection}`) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', updateActiveLink);
+        updateActiveLink();
+
+        // Search Functionality
+        const searchInput = document.getElementById('searchInput');
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            sections.forEach(section => {
+                const text = section.textContent.toLowerCase();
+                if (query && !text.includes(query)) {
+                    section.style.opacity = '0.3';
+                } else {
+                    section.style.opacity = '1';
+                }
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Initialize Prism.js
+        Prism.highlightAll();
+    </script>
+</body>
+</html>
